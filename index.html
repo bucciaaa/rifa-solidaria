@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rifa Solidaria</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-dark: #1557b0;
+    --surface: #ffffff;
+    --background: #f0f4f8;
+    --on-surface: #202124;
+    --on-surface-2: #5f6368;
+    --disponible: #34a853;
+    --disponible-light: #e6f4ea;
+    --reservado: #fbbc04;
+    --reservado-light: #fef7e0;
+    --pagado: #3c4043;
+    --pagado-light: #e8eaed;
+    --elevation-1: 0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15);
+    --elevation-2: 0 1px 2px rgba(60,64,67,.3),0 2px 6px 2px rgba(60,64,67,.15);
+    --elevation-3: 0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15);
+    --radius: 12px;
+    --fab-size: 56px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--background);
+    color: var(--on-surface);
+    min-height: 100vh;
+    overscroll-behavior: none;
+  }
+
+  /* ── TOP APP BAR ── */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--primary);
+    color: #fff;
+    box-shadow: var(--elevation-2);
+    padding: 0 16px;
+  }
+  .top-bar-row1 {
+    display: flex;
+    align-items: center;
+    height: 56px;
+    gap: 12px;
+  }
+  .top-bar-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    flex: 1;
+  }
+  .top-bar-icon-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 20px;
+    transition: background .15s;
+  }
+  .top-bar-icon-btn:active { background: rgba(255,255,255,.2); }
+
+  .top-bar-stats {
+    display: flex;
+    gap: 8px;
+    padding-bottom: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .top-bar-stats::-webkit-scrollbar { display: none; }
+  .stat-chip {
+    flex-shrink: 0;
+    background: rgba(255,255,255,.2);
+    border-radius: 100px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .stat-chip .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── FILTER CHIPS ── */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--surface);
+    border-bottom: 1px solid #e0e0e0;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    flex-shrink: 0;
+    padding: 6px 16px;
+    border-radius: 100px;
+    border: 1.5px solid #dadce0;
+    background: transparent;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--on-surface-2);
+    cursor: pointer;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .filter-chip .chip-count {
+    background: rgba(0,0,0,.12);
+    border-radius: 100px;
+    padding: 1px 7px;
+    font-size: 11px;
+  }
+  .filter-chip.active .chip-count { background: rgba(255,255,255,.25); }
+
+  /* ── SEARCH BAR ── */
+  .search-bar {
+    padding: 10px 16px 6px;
+    background: var(--surface);
+    border-bottom: 1px solid #e0e0e0;
+  }
+  .search-input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--background);
+    border-radius: 100px;
+    padding: 0 16px;
+    gap: 8px;
+    border: 1.5px solid #dadce0;
+  }
+  .search-input-wrap svg { color: var(--on-surface-2); flex-shrink: 0; }
+  .search-input-wrap input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    padding: 10px 0;
+    outline: none;
+    color: var(--on-surface);
+  }
+  .search-input-wrap input::placeholder { color: #9aa0a6; }
+
+  /* ── GRID ── */
+  .grid-container {
+    padding: 14px 12px 100px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 7px;
+  }
+  .num-btn {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 2px;
+    transition: transform .12s, box-shadow .12s;
+    position: relative;
+    overflow: hidden;
+  }
+  .num-btn:active { transform: scale(.93); }
+  .num-btn.disponible {
+    background: var(--disponible-light);
+    color: #1e7e34;
+    border: 2px solid #a8d5b5;
+  }
+  .num-btn.reservado {
+    background: var(--reservado-light);
+    color: #856404;
+    border: 2px solid #f5d37e;
+  }
+  .num-btn.pagado {
+    background: var(--pagado);
+    color: #e8eaed;
+    border: 2px solid #5f6368;
+  }
+  .num-btn .num-label { line-height: 1; }
+  .num-btn .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    position: absolute;
+    top: 6px; right: 6px;
+  }
+  .num-btn.disponible .status-dot { background: var(--disponible); }
+  .num-btn.reservado .status-dot { background: #e6a817; }
+  .num-btn.pagado .status-dot { background: #9aa0a6; }
+  .num-btn.hidden { display: none; }
+
+  .num-btn .buyer-initial {
+    font-size: 9px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    opacity: .7;
+    max-width: 60px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--on-surface-2);
+  }
+  .empty-state svg { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 15px; font-weight: 600; }
+
+  /* ── FAB ── */
+  .fab {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    width: var(--fab-size);
+    height: var(--fab-size);
+    border-radius: 16px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    box-shadow: var(--elevation-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 90;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .fab:active { transform: scale(.93); box-shadow: var(--elevation-1); }
+  .fab svg { width: 24px; height: 24px; }
+
+  /* ── MODAL / BOTTOM SHEET ── */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .overlay.open { opacity: 1; pointer-events: all; }
+
+  .bottom-sheet {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-radius: 28px 28px 0 0;
+    z-index: 201;
+    max-height: 92vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateY(100%);
+    transition: transform .3s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 -2px 16px rgba(0,0,0,.2);
+  }
+  .bottom-sheet.open { transform: translateY(0); }
+
+  .sheet-handle {
+    width: 36px; height: 4px;
+    background: #dadce0;
+    border-radius: 2px;
+    margin: 12px auto 4px;
+  }
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    padding: 8px 16px 12px;
+    gap: 12px;
+  }
+  .sheet-num-badge {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sheet-num-badge.disponible { background: var(--disponible-light); color: #1e7e34; }
+  .sheet-num-badge.reservado { background: var(--reservado-light); color: #856404; }
+  .sheet-num-badge.pagado { background: var(--pagado); color: #e8eaed; }
+
+  .sheet-title { font-size: 18px; font-weight: 800; }
+  .sheet-subtitle { font-size: 13px; color: var(--on-surface-2); font-weight: 600; }
+
+  .sheet-body { padding: 0 16px 16px; }
+
+  /* Status selector */
+  .status-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .status-btn {
+    flex: 1;
+    padding: 10px 4px;
+    border-radius: 10px;
+    border: 2px solid #dadce0;
+    background: transparent;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: center;
+  }
+  .status-btn.sel-disponible { border-color: var(--disponible); background: var(--disponible-light); color: #1e7e34; }
+  .status-btn.sel-reservado { border-color: var(--reservado); background: var(--reservado-light); color: #856404; }
+  .status-btn.sel-pagado { border-color: var(--pagado); background: var(--pagado); color: #e8eaed; }
+
+  /* Form fields */
+  .field-group { margin-bottom: 14px; }
+  .field-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--on-surface-2);
+    margin-bottom: 6px;
+    display: block;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+  }
+  .field-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #dadce0;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--on-surface);
+    background: var(--background);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .field-input:focus { border-color: var(--primary); background: #fff; }
+  .field-input:disabled { opacity: .5; cursor: not-allowed; }
+
+  select.field-input { cursor: pointer; }
+
+  .field-row { display: flex; gap: 10px; }
+  .field-row .field-group { flex: 1; }
+
+  .divider { height: 1px; background: #e8eaed; margin: 16px 0; }
+
+  /* Sheet actions */
+  .sheet-actions {
+    display: flex;
+    gap: 10px;
+    padding: 0 16px 24px;
+  }
+  .btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 100px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: var(--elevation-1); }
+  .btn-secondary { background: #e8eaed; color: var(--on-surface); }
+  .btn-danger { background: #fce8e6; color: #c5221f; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #323232;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 300;
+    opacity: 0;
+    transition: opacity .2s, transform .2s;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #dadce0; border-radius: 2px; }
+
+  @media (min-width: 480px) {
+    .grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+    .bottom-sheet { max-width: 480px; left: 50%; right: auto; transform: translateX(-50%) translateY(100%); border-radius: 28px; bottom: 24px; }
+    .bottom-sheet.open { transform: translateX(-50%) translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP APP BAR -->
+<div class="top-bar">
+  <div class="top-bar-row1">
+    <span class="top-bar-title">🎟️ Rifa Solidaria</span>
+    <button class="top-bar-icon-btn" onclick="exportCSV()" title="Exportar CSV">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+    </button>
+  </div>
+  <div class="top-bar-stats" id="statsBar"></div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar" id="filterBar">
+  <button class="filter-chip active" data-filter="todos" onclick="setFilter('todos',this)">
+    Todos <span class="chip-count" id="cnt-todos">300</span>
+  </button>
+  <button class="filter-chip" data-filter="Disponible" onclick="setFilter('Disponible',this)">
+    <span style="color:var(--disponible)">●</span> Disponibles <span class="chip-count" id="cnt-Disponible">300</span>
+  </button>
+  <button class="filter-chip" data-filter="Reservado" onclick="setFilter('Reservado',this)">
+    <span style="color:var(--reservado)">●</span> Reservados <span class="chip-count" id="cnt-Reservado">0</span>
+  </button>
+  <button class="filter-chip" data-filter="Pagado" onclick="setFilter('Pagado',this)">
+    <span style="color:#9aa0a6">●</span> Pagados <span class="chip-count" id="cnt-Pagado">0</span>
+  </button>
+</div>
+
+<!-- SEARCH -->
+<div class="search-bar">
+  <div class="search-input-wrap">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M21 20.586l-5.3-5.3A7 7 0 1 0 4.929 4.929a7 7 0 0 0 9.857 9.857l5.3 5.3 .914-.5zM11 16a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg>
+    <input type="search" id="searchInput" placeholder="Buscar número, comprador, teléfono…" oninput="applyFilters()" inputmode="search">
+  </div>
+</div>
+
+<!-- GRID -->
+<div class="grid-container">
+  <div class="grid" id="numGrid"></div>
+  <div class="empty-state hidden" id="emptyState">
+    <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" fill="#bdc1c6" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 0 0 16 9.5 6.5 6.5 0 0 0 9.5 3 6.5 6.5 0 0 0 3 9.5 6.5 6.5 0 0 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    <p>Sin resultados para tu búsqueda</p>
+  </div>
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="exportCSV()" title="Exportar CSV">
+  <svg xmlns="http://www.w3.org/2000/svg" fill="white" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+</button>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+
+<!-- BOTTOM SHEET -->
+<div class="bottom-sheet" id="bottomSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-num-badge" id="sheetBadge">---</div>
+    <div>
+      <div class="sheet-title" id="sheetTitle">Número</div>
+      <div class="sheet-subtitle" id="sheetSubtitle">Toca para editar</div>
+    </div>
+  </div>
+
+  <div class="sheet-body">
+    <!-- Estado -->
+    <div class="field-group">
+      <label class="field-label">Estado</label>
+      <div class="status-selector">
+        <button class="status-btn" id="btn-Disponible" onclick="selectStatus('Disponible')">✅ Disponible</button>
+        <button class="status-btn" id="btn-Reservado" onclick="selectStatus('Reservado')">⏳ Reservado</button>
+        <button class="status-btn" id="btn-Pagado" onclick="selectStatus('Pagado')">💰 Pagado</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Datos comprador -->
+    <div class="field-group">
+      <label class="field-label">Comprador / Participante</label>
+      <input class="field-input" id="fComprador" type="text" placeholder="Nombre completo" autocomplete="off">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Teléfono</label>
+      <input class="field-input" id="fTelefono" type="tel" inputmode="numeric" placeholder="Ej: 11 1234-5678">
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field-row">
+      <div class="field-group">
+        <label class="field-label">Vendedor</label>
+        <input class="field-input" id="fVendedor" type="text" placeholder="Nombre del vendedor" autocomplete="off">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Método de pago</label>
+        <select class="field-input" id="fMetodo">
+          <option value="">-- Seleccionar --</option>
+          <option value="Efectivo">Efectivo</option>
+          <option value="MercadoPago">MercadoPago</option>
+          <option value="Transferencia">Transferencia</option>
+          <option value="Débito">Débito</option>
+          <option value="Crédito">Crédito</option>
+          <option value="Otro">Otro</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Notas (opcional)</label>
+      <input class="field-input" id="fNotas" type="text" placeholder="Observaciones adicionales" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="sheet-actions">
+    <button class="btn btn-secondary" onclick="closeSheet()">Cancelar</button>
+    <button class="btn btn-primary" onclick="saveNumber()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+      Guardar
+    </button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'rifaSolidaria_v2';
+const PRECIO = 1000; // precio por número en $
+
+function initData() {
+  let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  if (!data || data.length !== 300) {
+    data = Array.from({length: 300}, (_, i) => ({
+      numero: String(i + 1).padStart(3, '0'),
+      estado: 'Disponible',
+      comprador: '',
+      telefono: '',
+      vendedor: '',
+      metodo_pago: '',
+      notas: '',
+    }));
+    saveData(data);
+  }
+  return data;
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+let data = initData();
+let currentFilter = 'todos';
+let currentNum = null; // index 0-based
+let currentStatus = 'Disponible';
+
+// ── STATS ──────────────────────────────────────────────────────────────────
+function getStats() {
+  const disp = data.filter(d => d.estado === 'Disponible').length;
+  const res  = data.filter(d => d.estado === 'Reservado').length;
+  const pag  = data.filter(d => d.estado === 'Pagado').length;
+  const vendidos = res + pag;
+  const recaudado = pag * PRECIO;
+  return {disp, res, pag, vendidos, recaudado};
+}
+
+function updateStats() {
+  const s = getStats();
+  const bar = document.getElementById('statsBar');
+  bar.innerHTML = `
+    <div class="stat-chip"><span class="dot" style="background:#fff"></span>${s.vendidos}/300 vendidos</div>
+    <div class="stat-chip"><span class="dot" style="background:#81c995"></span>${s.disp} libres</div>
+    <div class="stat-chip"><span class="dot" style="background:#fbbc04"></span>${s.res} reservados</div>
+    <div class="stat-chip"><span class="dot" style="background:#9aa0a6"></span>${s.pag} pagados</div>
+    <div class="stat-chip">💵 $${s.recaudado.toLocaleString('es-AR')}</div>
+  `;
+  document.getElementById('cnt-todos').textContent = 300;
+  document.getElementById('cnt-Disponible').textContent = s.disp;
+  document.getElementById('cnt-Reservado').textContent = s.res;
+  document.getElementById('cnt-Pagado').textContent = s.pag;
+}
+
+// ── GRID ──────────────────────────────────────────────────────────────────
+function renderGrid() {
+  const grid = document.getElementById('numGrid');
+  grid.innerHTML = '';
+  data.forEach((item, i) => {
+    const btn = document.createElement('button');
+    btn.className = `num-btn ${item.estado.toLowerCase()}`;
+    btn.dataset.index = i;
+    btn.innerHTML = `
+      <span class="status-dot"></span>
+      <span class="num-label">${item.numero}</span>
+      ${item.comprador ? `<span class="buyer-initial">${item.comprador.split(' ')[0].substring(0,8)}</span>` : ''}
+    `;
+    btn.addEventListener('click', () => openSheet(i));
+    grid.appendChild(btn);
+  });
+  applyFilters();
+}
+
+function applyFilters() {
+  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+  let visible = 0;
+  document.querySelectorAll('.num-btn').forEach(btn => {
+    const i = parseInt(btn.dataset.index);
+    const d = data[i];
+    const matchFilter = currentFilter === 'todos' || d.estado === currentFilter;
+    const matchSearch = !query || 
+      d.numero.includes(query) ||
+      (d.comprador && d.comprador.toLowerCase().includes(query)) ||
+      (d.telefono && d.telefono.includes(query)) ||
+      (d.vendedor && d.vendedor.toLowerCase().includes(query));
+    const show = matchFilter && matchSearch;
+    btn.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+  document.getElementById('emptyState').classList.toggle('hidden', visible > 0);
+}
+
+function setFilter(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  applyFilters();
+}
+
+// ── SHEET ──────────────────────────────────────────────────────────────────
+function openSheet(index) {
+  currentNum = index;
+  const item = data[index];
+
+  // badge
+  const badge = document.getElementById('sheetBadge');
+  badge.textContent = item.numero;
+  badge.className = `sheet-num-badge ${item.estado.toLowerCase()}`;
+  document.getElementById('sheetTitle').textContent = `Número ${item.numero}`;
+  document.getElementById('sheetSubtitle').textContent = `Estado actual: ${item.estado}`;
+
+  // fields
+  document.getElementById('fComprador').value = item.comprador || '';
+  document.getElementById('fTelefono').value = item.telefono || '';
+  document.getElementById('fVendedor').value = item.vendedor || '';
+  document.getElementById('fMetodo').value = item.metodo_pago || '';
+  document.getElementById('fNotas').value = item.notas || '';
+
+  selectStatus(item.estado);
+
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('bottomSheet').classList.add('open');
+}
+
+function closeSheet() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('bottomSheet').classList.remove('open');
+  currentNum = null;
+}
+
+function selectStatus(status) {
+  currentStatus = status;
+  ['Disponible','Reservado','Pagado'].forEach(s => {
+    const btn = document.getElementById(`btn-${s}`);
+    btn.className = `status-btn${status === s ? ` sel-${s.toLowerCase()}` : ''}`;
+  });
+  // disable/enable fields when disponible
+  const disabled = status === 'Disponible';
+  ['fComprador','fTelefono','fVendedor','fMetodo','fNotas'].forEach(id => {
+    document.getElementById(id).disabled = false; // always allow editing
+  });
+}
+
+function saveNumber() {
+  if (currentNum === null) return;
+  const item = data[currentNum];
+  item.estado = currentStatus;
+  item.comprador = document.getElementById('fComprador').value.trim();
+  item.telefono = document.getElementById('fTelefono').value.trim();
+  item.vendedor = document.getElementById('fVendedor').value.trim();
+  item.metodo_pago = document.getElementById('fMetodo').value;
+  item.notas = document.getElementById('fNotas').value.trim();
+
+  // auto-clear if set back to disponible
+  if (item.estado === 'Disponible') {
+    item.comprador = '';
+    item.telefono = '';
+    item.vendedor = '';
+    item.metodo_pago = '';
+    item.notas = '';
+  }
+
+  saveData(data);
+  closeSheet();
+  renderGrid();
+  updateStats();
+  showToast(`✅ Número ${item.numero} guardado como ${item.estado}`);
+}
+
+// ── EXPORT CSV ──────────────────────────────────────────────────────────────
+function exportCSV() {
+  const headers = ['Numero','Estado','Comprador','Telefono','Vendedor','Metodo_Pago','Notas'];
+  const rows = data.map(d => [
+    d.numero, d.estado,
+    `"${d.comprador.replace(/"/g,'""')}"`,
+    d.telefono,
+    `"${d.vendedor.replace(/"/g,'""')}"`,
+    d.metodo_pago,
+    `"${(d.notas||'').replace(/"/g,'""')}"`
+  ].join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob(['\uFEFF' + csv], {type: 'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const now = new Date();
+  const stamp = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+  a.download = `rifa_solidaria_${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('📥 CSV exportado correctamente');
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── SWIPE TO CLOSE (bottom sheet) ──────────────────────────────────────────
+let touchStartY = 0;
+document.getElementById('bottomSheet').addEventListener('touchstart', e => {
+  touchStartY = e.touches[0].clientY;
+}, {passive: true});
+document.getElementById('bottomSheet').addEventListener('touchend', e => {
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (dy > 80) closeSheet();
+}, {passive: true});
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+updateStats();
+renderGrid();
+</script>
+</body>
+</html>
